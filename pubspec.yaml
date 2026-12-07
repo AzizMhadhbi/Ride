@@ -1,0 +1,34 @@
+name: covoit_campus
+description: "Covoit Campus - an offline carpool board for university students in Tunisia."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Since Flutter 3.47 the Material widgets (MaterialApp, Scaffold, Card, ...)
+  # live in this OFFICIAL package instead of package:flutter/material.dart
+  # (which is now deprecated). `flutter create` adds it automatically: it is the
+  # standard Material library, not a third-party framework.
+  material_ui: ^1.1.0
+  # The PRD allows exactly two third-party packages: launching phone/web links
+  # (call, SMS, WhatsApp, Google Maps) and sharing a ride summary.
+  url_launcher: ^6.3.0
+  share_plus: ^10.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Required so the MaterialIcons font (used everywhere in the UI) is bundled.
+  uses-material-design: true
+
+  # Every file loaded with Image.asset()/rootBundle.loadString() must be listed.
+  assets:
+    - assets/data/rides.json
+    - assets/images/
