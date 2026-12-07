@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_strings.dart';
+import '../utils/spacing.dart';
 
 /// Live search box with a clear button that appears as soon as there is text.
 ///
@@ -55,14 +56,19 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
       child: TextField(
         controller: widget.controller,
         onChanged: widget.onChanged, // fires on every keystroke
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: widget.hint ?? AppStrings.searchHint,
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: widget.controller.text.isEmpty
               ? null
               : IconButton(

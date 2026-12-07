@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ride_filter.dart';
+import '../theme/app_theme.dart';
 import '../utils/app_strings.dart';
 import '../utils/formatters.dart';
+import '../utils/spacing.dart';
 import '../widgets/primary_button.dart';
-import '../widgets/section_header.dart';
+import '../widgets/section_card.dart';
 
 /// SCREEN 4 — filters (PRD §4.4).
 ///
@@ -97,94 +99,123 @@ class _FilterScreenState extends State<FilterScreen> {
       appBar: AppBar(title: const Text(AppStrings.filterRides)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              SectionHeader(title: AppStrings.labelOrigin),
-              TextField(
-                controller: _origin,
-                // No onChanged: the text is only read when Apply is tapped.
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  hintText: AppStrings.hintCity,
-                  prefixIcon: Icon(Icons.trip_origin),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _destination,
-                // No onChanged either: same "read on Apply" contract.
-                decoration: const InputDecoration(
-                  hintText: AppStrings.hintCity,
-                  prefixIcon: Icon(Icons.location_on),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SectionHeader(title: AppStrings.labelMaxPrice),
-              _valueRow(
-                context,
-                _maxPrice <= 0
-                    ? AppStrings.anyValue
-                    : Formatters.price(_maxPrice),
-              ),
-              Slider(
-                value: _maxPrice,
-                min: 0,
-                max: 50,
-                divisions: 10, // 0, 5, 10 ... 50 TND
-                label: _maxPrice <= 0
-                    ? AppStrings.anyValue
-                    : Formatters.price(_maxPrice),
-                // onChanged = drag feedback: the label follows the thumb.
-                onChanged: (double value) => setState(() => _maxPrice = value),
-              ),
-              SectionHeader(title: AppStrings.labelMinSeats),
-              _valueRow(context, Formatters.seats(_minSeats)),
-              Slider(
-                value: _minSeats.toDouble(),
-                min: 1,
-                max: 4,
-                divisions: 3, // 1, 2, 3, 4 seats
-                label: Formatters.seats(_minSeats),
-                // onChanged = drag feedback on the seats requirement.
-                onChanged: (double value) =>
-                    setState(() => _minSeats = value.round()),
-              ),
-              const Divider(),
-              CheckboxListTile(
-                value: _womenOnly,
-                title: const Text(AppStrings.womenOnlyFilter),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                // Checkbox flips the women-only constraint immediately.
-                onChanged: (bool? value) =>
-                    setState(() => _womenOnly = value ?? false),
-              ),
-              SectionHeader(title: AppStrings.labelSortBy),
-              // RadioGroup (not the deprecated `groupValue:` parameter).
-              RadioGroup<RideSortBy>(
-                groupValue: _sortBy,
-                // onChanged fires when either sort option is chosen.
-                onChanged: (RideSortBy? value) => setState(
-                  () => _sortBy = value ?? RideSortBy.earliest,
-                ),
-                child: Column(
-                  children: <Widget>[
-                    RadioListTile<RideSortBy>(
-                      value: RideSortBy.earliest,
-                      title: const Text(AppStrings.sortEarliest),
-                      contentPadding: EdgeInsets.zero,
+              SectionCard(
+                title: AppStrings.sectionRoute,
+                children: <Widget>[
+                  TextField(
+                    controller: _origin,
+                    // No onChanged: read only when Apply is tapped.
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      hintText: AppStrings.hintCity,
+                      prefixIcon: Icon(Icons.trip_origin),
                     ),
-                    RadioListTile<RideSortBy>(
-                      value: RideSortBy.cheapest,
-                      title: const Text(AppStrings.sortCheapest),
-                      contentPadding: EdgeInsets.zero,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _destination,
+                    // No onChanged either: same "read on Apply" contract.
+                    decoration: const InputDecoration(
+                      hintText: AppStrings.hintCity,
+                      prefixIcon: Icon(Icons.location_on),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.labelMaxPrice,
+                children: <Widget>[
+                  _valueRow(
+                    context,
+                    _maxPrice <= 0
+                        ? AppStrings.anyValue
+                        : Formatters.price(_maxPrice),
+                  ),
+                  Slider(
+                    value: _maxPrice,
+                    min: 0,
+                    max: 50,
+                    divisions: 10, // 0, 5, 10 ... 50 TND
+                    label: _maxPrice <= 0
+                        ? AppStrings.anyValue
+                        : Formatters.price(_maxPrice),
+                    // onChanged = drag feedback: the label follows the thumb.
+                    onChanged: (double value) =>
+                        setState(() => _maxPrice = value),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.labelMinSeats,
+                children: <Widget>[
+                  _valueRow(context, Formatters.seats(_minSeats)),
+                  Slider(
+                    value: _minSeats.toDouble(),
+                    min: 1,
+                    max: 4,
+                    divisions: 3, // 1, 2, 3, 4 seats
+                    label: Formatters.seats(_minSeats),
+                    // onChanged = drag feedback on the seats requirement.
+                    onChanged: (double value) =>
+                        setState(() => _minSeats = value.round()),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.sectionPreferences,
+                children: <Widget>[
+                  CheckboxListTile(
+                    value: _womenOnly,
+                    title: const Text(AppStrings.womenOnlyFilter),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    // Checkbox flips the women-only constraint immediately.
+                    onChanged: (bool? value) =>
+                        setState(() => _womenOnly = value ?? false),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.labelSortBy,
+                children: <Widget>[
+                  // RadioGroup (not the deprecated `groupValue:` parameter).
+                  RadioGroup<RideSortBy>(
+                    groupValue: _sortBy,
+                    // onChanged fires when either sort option is chosen.
+                    onChanged: (RideSortBy? value) => setState(
+                      () => _sortBy = value ?? RideSortBy.earliest,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        RadioListTile<RideSortBy>(
+                          value: RideSortBy.earliest,
+                          title: const Text(AppStrings.sortEarliest),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        RadioListTile<RideSortBy>(
+                          value: RideSortBy.cheapest,
+                          title: const Text(AppStrings.sortCheapest),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -194,14 +225,13 @@ class _FilterScreenState extends State<FilterScreen> {
                       onPressed: _apply, // pops the new filter back home
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.md),
                   OutlinedButton(
                     onPressed: _reset, // clears every control
                     child: const Text(AppStrings.reset),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -209,22 +239,23 @@ class _FilterScreenState extends State<FilterScreen> {
     );
   }
 
-  /// "label ................ value" line above each slider, so the current
-  /// value is readable text — never colour alone.
+  /// The current value of the slider right above it.
+  ///
+  /// Right-aligned bold tabular digits so the number is readable text — never
+  /// colour or thumb position alone.
   Widget _valueRow(BuildContext context, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-          const Icon(Icons.tune, size: 18),
-        ],
+    final TextTheme text = Theme.of(context).textTheme;
+
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Text(
+        value,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: text.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontFeatures: AppTheme.tabularFigures,
+        ),
       ),
     );
   }

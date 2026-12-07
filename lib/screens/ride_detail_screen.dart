@@ -6,12 +6,14 @@ import '../models/ride.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_strings.dart';
 import '../utils/formatters.dart';
+import '../utils/spacing.dart';
 import '../widgets/amenity_chip.dart';
 import '../widgets/contact_buttons.dart';
 import '../widgets/driver_tile.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/ride_header.dart';
-import '../widgets/section_header.dart';
+import '../widgets/ride_info_card.dart';
+import '../widgets/section_card.dart';
 
 /// SCREEN 2 — ride details.
 ///
@@ -159,110 +161,86 @@ class RideDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.rideDetails)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            RideHeader(ride: ride),
-            const SizedBox(height: 16),
-            SectionHeader(title: AppStrings.driverLabel),
-            DriverTile(driver: ride.driver),
-            const SizedBox(height: 8),
-            const Divider(),
-            SectionHeader(title: AppStrings.rideInfo),
-            _buildInfoBox(context),
-            SectionHeader(title: AppStrings.labelOptions),
-            _buildOptions(context),
-            const SizedBox(height: 24),
-            SectionHeader(title: AppStrings.contactDriver),
-            ContactButtons(
-              onCall: () => _callDriver(context), // tel:
-              onWhatsapp: () => _openWhatsapp(context), // wa.me + message
-              onSms: () => _openSms(context), // sms:
-              onMaps: () => _openMaps(context), // Google Maps directions
-              onShare: () => _shareRide(context), // share_plus
-            ),
-            const SizedBox(height: 24),
-            _buildReserveButton(context),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Seats / car / notes box built with Container + Rows + Columns + Padding.
-  Widget _buildInfoBox(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-      ),
-      child: Column(
-        children: <Widget>[
-          _infoRow(
-            context,
-            Icons.event_seat,
-            AppStrings.seatsLabel,
-            ride.hasSeats ? Formatters.seats(ride.seatsAvailable) : AppStrings.rideFull,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xl,
           ),
-          const SizedBox(height: 12),
-          _infoRow(context, Icons.directions_car, AppStrings.carLabel, ride.carModel),
-          const SizedBox(height: 12),
-          _infoRow(
-            context,
-            Icons.notes,
-            AppStrings.notesLabel,
-            ride.notes.trim().isEmpty ? AppStrings.noNotes : ride.notes,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// One "icon | label | value" row.
-  Widget _infoRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(icon, size: 20, color: colors.primary),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 72,
-          child: Text(
-            label,
-            style: text.labelLarge?.copyWith(color: colors.onSurfaceVariant),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              // Ticket hero: identical language to the card that was tapped.
+              RideHeader(ride: ride),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.driverLabel,
+                children: <Widget>[DriverTile(driver: ride.driver)],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              RideInfoCard(ride: ride),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.labelOptions,
+                children: <Widget>[_options(context)],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SectionCard(
+                title: AppStrings.contactDriver,
+                children: <Widget>[
+                  ContactButtons(
+                    onCall: () => _callDriver(context), // tel:
+                    onWhatsapp: () => _openWhatsapp(context), // wa.me
+                    onSms: () => _openSms(context), // sms:
+                    onMaps: () => _openMaps(context), // Maps directions
+                    onShare: () => _shareRide(context), // share_plus
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              // The ONE saffron action of the screen.
+              PrimaryButton(
+                icon: Icons.event_seat,
+                label: ride.hasSeats ? AppStrings.reserveSeat : AppStrings.rideFull,
+                onPressed: ride.hasSeats ? () => _reserveSeat(context) : null,
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(value, style: text.bodyMedium)),
-      ],
+      ),
     );
   }
 
   /// Active amenities only, so an option is never shown as "half on".
-  Widget _buildOptions(BuildContext context) {
+  Widget _options(BuildContext context) {
     final List<Widget> chips = <Widget>[
       if (ride.allowsLuggage)
-        const AmenityChip(icon: Icons.luggage, label: AppStrings.luggage, highlighted: true),
+        const AmenityChip(
+          icon: Icons.luggage,
+          label: AppStrings.luggage,
+          highlighted: true,
+        ),
       if (ride.womenOnly)
-        const AmenityChip(icon: Icons.female, label: AppStrings.womenOnly, highlighted: true),
+        const AmenityChip(
+          icon: Icons.female,
+          label: AppStrings.womenOnly,
+          highlighted: true,
+          color: AppTheme.violet,
+        ),
       if (ride.musicAllowed)
-        const AmenityChip(icon: Icons.music_note, label: AppStrings.music, highlighted: true),
+        const AmenityChip(
+          icon: Icons.music_note,
+          label: AppStrings.music,
+          highlighted: true,
+        ),
       if (ride.isRecurring)
-        const AmenityChip(icon: Icons.repeat, label: AppStrings.recurring, highlighted: true),
+        const AmenityChip(
+          icon: Icons.repeat,
+          label: AppStrings.recurring,
+          highlighted: true,
+        ),
     ];
 
     if (chips.isEmpty) {
@@ -273,15 +251,10 @@ class RideDetailScreen extends StatelessWidget {
             ),
       );
     }
-    return Wrap(spacing: 8, runSpacing: 8, children: chips);
-  }
-
-  /// Disabled (onPressed: null) as soon as the ride is full.
-  Widget _buildReserveButton(BuildContext context) {
-    return PrimaryButton(
-      icon: Icons.event_seat,
-      label: ride.hasSeats ? AppStrings.reserveSeat : AppStrings.rideFull,
-      onPressed: ride.hasSeats ? () => _reserveSeat(context) : null,
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: chips,
     );
   }
 }

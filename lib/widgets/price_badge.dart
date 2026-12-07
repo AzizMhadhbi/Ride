@@ -1,37 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
-/// Rounded price pill, e.g. "12 TND".
+/// Stadium-shaped saffron price badge, e.g. "12 TND".
 ///
-/// Stateless: presentational only. The colour comes from the theme, so it
-/// automatically adapts to dark mode and keeps a readable contrast.
+/// Stateless: presentational only. Saffron is reserved for the price, the one
+/// primary action of a screen and the "last seat" warning; it is therefore
+/// always paired with the dark [AppTheme.textPrimary] for a 8.7:1 contrast.
 class PriceBadge extends StatelessWidget {
   const PriceBadge({super.key, required this.price, this.compact = false});
 
   /// Price per seat in TND.
   final double price;
 
-  /// Uses a smaller padding/padding for the grid cards.
+  /// Uses smaller padding and type for the compact cards.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final TextStyle? style = (compact ? text.labelMedium : text.labelLarge)
+        ?.copyWith(
+      color: AppTheme.textPrimary,
+      fontWeight: FontWeight.w700,
+      fontFeatures: AppTheme.tabularFigures,
+    );
 
-    return Container(
-      padding: compact
-          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2)
-          : const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        Formatters.price(price),
-        style: TextStyle(
-          color: colors.onPrimaryContainer,
-          fontWeight: FontWeight.w700,
+    return Semantics(
+      label: Formatters.price(price),
+      child: Container(
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2)
+            : const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: const ShapeDecoration(
+          color: AppTheme.saffron,
+          shape: StadiumBorder(),
+        ),
+        child: Text(
+          Formatters.price(price),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
         ),
       ),
     );

@@ -32,3 +32,17 @@ flutter:
   assets:
     - assets/data/rides.json
     - assets/images/
+
+  # Bundled UI font (Latin + Arabic). The four static weights live in
+  # assets/fonts/ and are licensed under the SIL Open Font License (OFL.txt).
+  fonts:
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700

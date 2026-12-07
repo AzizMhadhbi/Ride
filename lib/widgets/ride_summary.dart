@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../utils/app_strings.dart';
+import '../utils/spacing.dart';
 import 'amenity_chip.dart';
 
 /// Live preview of the ride the user is composing (PRD: "summary / preview").
@@ -44,31 +45,49 @@ class RideSummary extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+        color: colors.surface,
         border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            AppStrings.summaryTitle,
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  AppStrings.summaryTitle,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              // Preview tag: a quiet caption, not a second primary action.
+              Text(
+                AppStrings.preview,
+                style: text.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.md),
           _line(context, Icons.trip_origin, _orNotSet(origin)),
           _line(context, Icons.location_on, _orNotSet(destination)),
           _line(context, Icons.schedule, _orNotSet(departure)),
           _line(context, Icons.event_seat, _orNotSet(seats)),
           _line(context, Icons.payments_outlined, _orNotSet(price)),
           if (womenOnly) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             const AmenityChip(
               icon: Icons.female,
               label: AppStrings.womenOnly,
               highlighted: true,
+              color: AppTheme.violet,
             ),
           ],
         ],
@@ -80,15 +99,16 @@ class RideSummary extends StatelessWidget {
   Widget _line(BuildContext context, IconData icon, String value) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         children: <Widget>[
           Icon(icon, size: 18, color: colors.primary),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               value,
               style: Theme.of(context).textTheme.bodyMedium,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),

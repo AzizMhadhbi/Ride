@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
-/// 5-star row plus the numeric rating.
+/// A single star followed by the numeric rating, e.g. "★ 4.8".
 ///
-/// Stateless: it is a pure function of the [rating] it receives.
-/// The number is ALWAYS printed next to the stars, so the score is never
-/// communicated through colour alone (accessibility rule of the PRD).
+/// Stateless: a pure function of the [rating] it receives. The number is
+/// always printed next to the star, so the score never depends on colour or on
+/// counting icons (PRD accessibility rule). The name is kept from the earlier
+/// five-star version because every caller already imports it.
 class RatingStars extends StatelessWidget {
-  const RatingStars({super.key, required this.rating, this.size = 16});
+  const RatingStars({super.key, required this.rating, this.size = 14});
 
   /// Rating between 0.0 and 5.0.
   final double rating;
 
-  /// Diameter of a single star.
+  /// Diameter of the star.
   final double size;
 
   @override
@@ -21,24 +23,21 @@ class RatingStars extends StatelessWidget {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
 
-    // round() then clamp() so 4.7 -> 5 stars and 5.3 -> 5 stars.
-    final int filledStars = rating.round().clamp(0, 5).toInt();
-
     return Semantics(
       label: 'Rating ${Formatters.rating(rating)} out of 5',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          for (int i = 0; i < 5; i++)
-            Icon(
-              i < filledStars ? Icons.star : Icons.star_border,
-              size: size,
-              color: i < filledStars ? Colors.amber : colors.outline,
-            ),
-          const SizedBox(width: 4),
+          Icon(Icons.star_rounded, size: size, color: colors.primary),
+          const SizedBox(width: 2),
           Text(
             Formatters.rating(rating),
-            style: text.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+            maxLines: 1,
+            style: text.labelMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
           ),
         ],
       ),

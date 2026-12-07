@@ -61,6 +61,13 @@ void main() {
 
   testWidgets('swipe hides the ride and UNDO puts it back',
       (WidgetTester tester) async {
+    // Tall viewport: the branded header + ticket cards mean the default
+    // 800x600 test surface only builds two cards, which would make a
+    // before/after widget count meaningless.
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await pumpBoard(tester);
     final int before = tester.widgetList<RideCard>(find.byType(RideCard)).length;
 
@@ -130,6 +137,23 @@ void main() {
     expect(find.byTooltip('Open filters'), findsOneWidget);
     expect(find.byTooltip('Open saved rides'), findsOneWidget);
     expect(find.byTooltip('Post a ride'), findsOneWidget);
+  });
+
+  testWidgets('quick filter chips reflect the real filter state',
+      (WidgetTester tester) async {
+    await pumpBoard(tester);
+
+    FilterChip chip() => tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'Women only'),
+        );
+
+    expect(chip().selected, isFalse);
+
+    await tester.tap(find.text('Women only'));
+    await tester.pumpAndSettle();
+
+    expect(chip().selected, isTrue, reason: 'chip must follow the filter');
+    expect(find.text('Clear filters'), findsWidgets);
   });
 
   testWidgets('board survives 360 dp width and 200% text scale',

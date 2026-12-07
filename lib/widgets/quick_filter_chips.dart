@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_strings.dart';
+import '../utils/spacing.dart';
 
-/// Horizontal row of quick FilterChips plus the "Clear filters" action chip.
+/// Horizontal row of quick [FilterChip]s plus the "Clear filters" action chip.
 ///
 /// Stateless: every value and every callback comes from the parent (the
-/// HomeScreen), which owns the actual state — this widget only renders it.
+/// HomeScreen), which owns the actual state. The selected fill, the checkmark
+/// and the label colour are therefore driven by real filter state, never by a
+/// local visual toggle.
 class QuickFilterChips extends StatelessWidget {
   const QuickFilterChips({
     super.key,
@@ -35,7 +38,10 @@ class QuickFilterChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
       child: Row(
         children: <Widget>[
           _chip(
@@ -44,14 +50,14 @@ class QuickFilterChips extends StatelessWidget {
             icon: Icons.today,
             onSelected: onTodayChanged,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _chip(
             label: AppStrings.chipWomenOnly,
             selected: womenOnly,
             icon: Icons.female,
             onSelected: onWomenOnlyChanged,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _chip(
             label: AppStrings.chipCheap,
             selected: cheapOnly,
@@ -59,7 +65,7 @@ class QuickFilterChips extends StatelessWidget {
             onSelected: onCheapChanged,
           ),
           if (hasActiveFilters) ...<Widget>[
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             ActionChip(
               avatar: const Icon(Icons.close, size: 18),
               label: const Text(AppStrings.clearFilters),
@@ -71,8 +77,9 @@ class QuickFilterChips extends StatelessWidget {
     );
   }
 
-  /// One chip. The icon changes with the selection, so the state is never
-  /// communicated by colour alone.
+  /// One tappable chip. A checkmark (not colour alone) confirms selection; the
+  /// icon is only shown while the chip is off, which keeps the selected state
+  /// visually calm and unambiguous.
   Widget _chip({
     required String label,
     required bool selected,
@@ -81,8 +88,8 @@ class QuickFilterChips extends StatelessWidget {
   }) {
     return FilterChip(
       selected: selected,
-      showCheckmark: false,
-      avatar: Icon(selected ? Icons.check_circle : icon, size: 18),
+      showCheckmark: true,
+      avatar: selected ? null : Icon(icon, size: 18),
       label: Text(label),
       onSelected: onSelected,
     );

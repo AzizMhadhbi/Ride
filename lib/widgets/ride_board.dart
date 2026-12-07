@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/ride.dart';
 import '../utils/app_strings.dart';
+import '../utils/spacing.dart';
 import 'empty_state.dart';
 import 'ride_card.dart';
 
@@ -59,10 +60,18 @@ class RideBoard extends StatelessWidget {
       );
     }
 
-    final Widget list = ListView.builder(
-      // 96 = breathing room for the floating action button.
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+    final Widget list = ListView.separated(
+      // 96 = breathing room for the floating action button; 16 = screen
+      // padding; the 12 dp separator keeps the ticket cards from touching.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.fabClearance,
+      ),
       itemCount: rides.length,
+      separatorBuilder: (BuildContext context, int index) =>
+          const SizedBox(height: AppSpacing.md),
       itemBuilder: (BuildContext context, int index) =>
           _tile(context, rides[index]),
     );

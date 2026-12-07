@@ -39,6 +39,11 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'Sousse');
     await tester.enterText(find.byType(TextField).at(1), 'Tunis');
 
+    // Typing leaves the last field focused; drop focus so the next
+    // programmatic scroll is not immediately undone by its caret.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+
     // The sort radios sit below the fold on the 800x600 test viewport.
     await tester.ensureVisible(find.text('Cheapest first'));
     await tester.pumpAndSettle();

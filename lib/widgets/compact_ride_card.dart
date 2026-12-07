@@ -2,14 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/ride.dart';
 import '../theme/app_theme.dart';
-import '../utils/app_strings.dart';
 import '../utils/formatters.dart';
+import '../utils/spacing.dart';
 import 'price_badge.dart';
+import 'seats_indicator.dart';
 
-/// Small ride card used in a 2-column GridView (Saved rides screen).
+/// Small ride card used in the 2-column GridView (Saved rides screen).
 ///
 /// Stateless: it renders the [Ride] it is given and forwards tap gestures to
-/// the parent screen, which owns the navigation.
+/// the parent screen, which owns the navigation. The whole card is ONE
+/// screen-reader element, so its label summarises route, time, price and seats
+/// just like the big board card.
 class CompactRideCard extends StatelessWidget {
   const CompactRideCard({
     super.key,
@@ -22,7 +25,7 @@ class CompactRideCard extends StatelessWidget {
   /// Ride to display.
   final Ride ride;
 
-  /// Whether the ride is bookmarked (shows the filled heart).
+  /// Whether the ride is bookmarked (shows the small bookmark mark).
   final bool isSaved;
 
   /// Opens the detail screen.
@@ -38,7 +41,8 @@ class CompactRideCard extends StatelessWidget {
       '${Formatters.relativeDate(ride.departureTime)} at '
       '${Formatters.time(ride.departureTime)}, '
       '${Formatters.price(ride.pricePerSeat)} per seat, '
-      '${Formatters.seats(ride.seatsAvailable)} left, saved';
+      '${Formatters.seats(ride.seatsAvailable)} left'
+      '${isSaved ? ', saved' : ''}';
 
   @override
   Widget build(BuildContext context) {
@@ -48,57 +52,97 @@ class CompactRideCard extends StatelessWidget {
     return Semantics(
       label: _semanticLabel,
       button: true,
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
       child: Card(
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        ride.routeLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            ride.origin,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward,
+                            size: 12,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            ride.destination,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: text.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
                     ),
-                    if (isSaved)
-                      Icon(
-                        Icons.favorite,
-                        size: 16,
-                        color: colors.error,
-                        semanticLabel: AppStrings.savedMsg,
-                      ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            '${Formatters.relativeDate(ride.departureTime)} · '
+                            '${Formatters.time(ride.departureTime)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        if (isSaved) ...<Widget>[
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            Icons.bookmark,
+                            size: 14,
+                            color: colors.primary,
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${Formatters.relativeDate(ride.departureTime)} · '
-                  '${Formatters.time(ride.departureTime)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.labelSmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: AppSpacing.sm),
+                // Wrap, not Row: at 2x text scale the price + seat pill need
+                // more width than a compact card has, and wrapping keeps both
+                // readable instead of clipping one of them.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
                   children: <Widget>[
                     PriceBadge(price: ride.pricePerSeat, compact: true),
-                    Text(
-                      Formatters.seats(ride.seatsAvailable),
-                      style: text.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
+                    SeatsIndicator(seats: ride.seatsAvailable, compact: true),
                   ],
                 ),
               ],

@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/driver.dart';
 import '../utils/app_strings.dart';
+import 'driver_avatar.dart';
 import 'rating_stars.dart';
 
 /// One driver line: avatar + name + university + rating + verified badge.
 ///
 /// Stateless: it renders a [Driver] object it is given and never changes it.
+/// The avatar itself falls back to deterministic initials when the bundled
+/// photo is missing, so no ride ever shows an empty person circle.
 class DriverTile extends StatelessWidget {
   const DriverTile({super.key, required this.driver, this.avatarSize = 48});
 
@@ -23,25 +26,7 @@ class DriverTile extends StatelessWidget {
 
     return Row(
       children: <Widget>[
-        // Image.asset with an errorBuilder: if a PNG is missing the widget
-        // falls back to an icon instead of throwing an exception.
-        ClipRRect(
-          borderRadius: BorderRadius.circular(avatarSize / 2),
-          child: Image.asset(
-            driver.avatarAsset,
-            width: avatarSize,
-            height: avatarSize,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => ColoredBox(
-              color: colors.secondaryContainer,
-              child: SizedBox(
-                width: avatarSize,
-                height: avatarSize,
-                child: Icon(Icons.person, color: colors.onSecondaryContainer),
-              ),
-            ),
-          ),
-        ),
+        DriverAvatar(driver: driver, size: avatarSize),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -49,7 +34,7 @@ class DriverTile extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Expanded(
+                  Flexible(
                     child: Text(
                       driver.name,
                       maxLines: 1,
@@ -58,15 +43,17 @@ class DriverTile extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  // Verified badge = icon (a shape, not only a colour) with an
-                  // accessibility label.
-                  if (driver.isVerified)
+                  // Verified badge = icon (a shape, not only a colour) with a
+                  // screen-reader label saying what it means.
+                  if (driver.isVerified) ...<Widget>[
+                    const SizedBox(width: 4),
                     Icon(
                       Icons.verified,
                       size: 16,
                       color: colors.primary,
-                      semanticLabel: AppStrings.verified,
+                      semanticLabel: AppStrings.verifiedDriver,
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: 2),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/ride_repository.dart';
+import '../models/reservation.dart';
 import '../models/ride.dart';
 import '../models/ride_filter.dart';
 import '../utils/app_strings.dart';
@@ -9,6 +10,7 @@ import '../utils/navigation.dart';
 import '../utils/snackbar.dart';
 import '../widgets/board_header.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/home_header.dart';
 import '../widgets/ride_board.dart';
 
 /// SCREEN 1 — "Ride Board".
@@ -32,10 +34,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
   /// Keeps the text field under our control (needed to clear it).
   final TextEditingController _searchController = TextEditingController();
-
   // --- board data ---------------------------------------------------------
   List<Ride> _rides = <Ride>[];
   bool _isLoading = true;
@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // --- user selections ----------------------------------------------------
   final Set<String> _savedIds = <String>{};
+  final List<Reservation> _reservations = <Reservation>[];
   String _searchQuery = '';
   RideFilter _filter = const RideFilter();
   bool _todayOnly = false; // quick chip
@@ -52,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _flashRideId; // ride currently showing the quick-save heart
   Ride? _removedRide; // last swipe-hidden ride, kept for UNDO
   int _removedIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -104,6 +104,26 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Ride> _savedRides() =>
       _rides.where((Ride ride) => _savedIds.contains(ride.id)).toList();
 
+  /// Total active seats currently reserved by the student.
+  int get _activeReservedSeatsCount => _reservations
+      .where((Reservation r) => r.isActive)
+      .fold<int>(0, (int sum, Reservation r) => sum + r.seatsReserved);
+
+  /// Records a new reservation entry when a ride's seat count drops.
+  void _recordReservationIfBooked(Ride before, Ride after) {
+    final int booked = before.seatsAvailable - after.seatsAvailable;
+    if (booked <= 0) return;
+    _reservations.insert(
+      0,
+      Reservation(
+        id: 'res_${DateTime.now().microsecondsSinceEpoch}_${_reservations.length}',
+        ride: after,
+        reservedAt: DateTime.now(),
+        seatsReserved: booked,
+      ),
+    );
+  }
+
   // ======================================================= event handlers ==
 
   /// onTap -> open the detail screen with the FULL ride object.
@@ -117,6 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       final int index = _rides.indexWhere((Ride r) => r.id == updated.id);
       if (index != -1) _rides[index] = updated;
+      _recordReservationIfBooked(ride, updated);
     });
     if (updated.seatsAvailable < ride.seatsAvailable) {
       showSnack(context, AppStrings.reservedMsg);
@@ -188,14 +209,14 @@ class _HomeScreenState extends State<HomeScreen> {
     showSnack(context, AppStrings.postedMsg);
   }
 
-  /// AppBar filter icon -> edit the filter and receive the new one back.
+  /// Header filter icon -> edit the filter and receive the new one back.
   Future<void> _openFilters() async {
     final RideFilter? result = await pushFilters(context, _filter);
     if (result == null || !mounted) return;
     setState(() => _filter = result);
   }
 
-  /// AppBar bookmark icon -> review the saved rides.
+  /// Header bookmark icon -> review the saved rides.
   ///
   /// The screen returns the list as it stands when it closes, so removals
   /// done there (and any seat reserved there) are applied here in one go.
@@ -209,8 +230,45 @@ class _HomeScreenState extends State<HomeScreen> {
         ..addAll(result.map((Ride ride) => ride.id));
       for (final Ride ride in result) {
         final int index = _rides.indexWhere((Ride r) => r.id == ride.id);
-        if (index != -1) _rides[index] = ride;
+        if (index != -1) {
+          _recordReservationIfBooked(_rides[index], ride);
+          _rides[index] = ride;
+        }
       }
+    });
+  }
+
+  /// Header ticket icon -> review reserved seats and reservation history.
+  ///
+  /// Any reservation cancelled there releases its seat back onto the board.
+  Future<void> _openReservations() async {
+    final List<Reservation>? result = await pushReservations(
+      context,
+      List<Reservation>.of(_reservations),
+    );
+    if (result == null || !mounted) return;
+
+    final Set<String> previouslyActiveIds = _reservations
+        .where((Reservation r) => r.isActive)
+        .map((Reservation r) => r.id)
+        .toSet();
+
+    setState(() {
+      for (final Reservation updated in result) {
+        if (updated.isCancelled && previouslyActiveIds.contains(updated.id)) {
+          final int index =
+              _rides.indexWhere((Ride r) => r.id == updated.ride.id);
+          if (index != -1) {
+            _rides[index] = _rides[index].copyWith(
+              seatsAvailable:
+                  _rides[index].seatsAvailable + updated.seatsReserved,
+            );
+          }
+        }
+      }
+      _reservations
+        ..clear()
+        ..addAll(result);
     });
   }
 
@@ -221,34 +279,37 @@ class _HomeScreenState extends State<HomeScreen> {
         _filter = const RideFilter();
         _todayOnly = false;
         _cheapOnly = false;
-      });  // ======================================================= build pieces ====
+      });
+
+  // ======================================================= build pieces ====
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.rideBoard),
-        actions: <Widget>[
-          IconButton(
-            onPressed: _openSaved, // opens SavedRidesScreen
-            tooltip: AppStrings.openSaved,
-            icon: const Icon(Icons.bookmark_border),
-          ),
-          IconButton(
-            onPressed: _openFilters, // opens FilterScreen
-            tooltip: AppStrings.openFilters,
-            icon: const Icon(Icons.tune),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openPostRide, // opens PostRideScreen
         tooltip: AppStrings.fabLabel,
         icon: const Icon(Icons.add),
         label: const Text(AppStrings.fabLabel),
       ),
-      body: SafeArea(child: _buildBody()),
+      body: Column(
+        children: <Widget>[
+          // Tall branded header; it includes the top SafeArea so its white
+          // surface also covers the status bar on notched phones.
+          HomeHeader(
+            onOpenSaved: _openSaved,
+            onOpenReservations: _openReservations,
+            onOpenFilters: _openFilters,
+            reservedSeatsCount: _activeReservedSeatsCount,
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: _buildBody(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

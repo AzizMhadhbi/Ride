@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/ride.dart';
+import '../theme/app_theme.dart';
 import '../utils/app_strings.dart';
 import '../utils/navigation.dart';
 import '../utils/snackbar.dart';
+import '../utils/spacing.dart';
 import '../widgets/compact_ride_card.dart';
 import '../widgets/empty_state.dart';
 
@@ -79,55 +81,108 @@ class _SavedRidesScreenState extends State<SavedRidesScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text(AppStrings.savedRides)),
-        body: SafeArea(child: _rides.isEmpty ? const _Empty() : _grid()),
+        body: SafeArea(child: _rides.isEmpty ? const _Empty() : _content()),
       ),
     );
   }
 
-  /// 2 columns on phones, 3 from 600 dp up (layout adapts, never overflows).
-  Widget _grid() {
+  /// Hint row + the saved cards.
+  Widget _content() {
     return Column(
       children: <Widget>[
-        // Discoverability: long-press is not visible, so it is spelled out.
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(
-            AppStrings.savedHint,
-            style: Theme.of(context).textTheme.bodySmall,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
           ),
+          child: _hint(),
         ),
-        Expanded(child: _gridCells()),
+        Expanded(child: _cells()),
       ],
     );
   }
 
-  Widget _gridCells() {
+  /// Discoverability: long-press is not visible, so it is spelled out in a
+  /// quiet bordered row instead of a floating caption.
+  Widget _hint() {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            Icons.touch_app_outlined,
+            size: 18,
+            color: colors.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              AppStrings.savedHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Grid on phones, 3 columns from 600 dp up. Above 1.2x text scale the
+  /// cards become a single-column list: a two-column grid cannot fit the
+  /// labels at 360 dp once the system font grows.
+  Widget _cells() {
+    final double scale = MediaQuery.textScalerOf(context).scale(1);
+
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        if (scale > 1.2 || constraints.maxWidth < 320) {
+          return ListView.separated(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            itemCount: _rides.length,
+            separatorBuilder: (BuildContext context, int index) =>
+                const SizedBox(height: AppSpacing.md),
+            itemBuilder: (BuildContext context, int index) =>
+                _card(_rides[index]),
+          );
+        }
+
         final int columns = constraints.maxWidth >= 600 ? 3 : 2;
         return GridView.builder(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
+            mainAxisSpacing: AppSpacing.md,
+            crossAxisSpacing: AppSpacing.md,
             // Tall enough for the card content, short enough to stay compact.
             childAspectRatio: columns == 2 ? 1.35 : 1.6,
           ),
           itemCount: _rides.length,
-          itemBuilder: (BuildContext context, int index) {
-            final Ride ride = _rides[index];
-            return CompactRideCard(
-              ride: ride,
-              isSaved: true,
-              // onTap -> open the detail screen with the full object.
-              onTap: () => _openRide(ride),
-              // onLongPress -> remove from the saved list (+ UNDO).
-              onLongPress: () => _removeRide(ride),
-            );
-          },
+          itemBuilder: (BuildContext context, int index) =>
+              _card(_rides[index]),
         );
       },
+    );
+  }
+
+  /// One saved ride: tap opens the detail, long-press removes it.
+  Widget _card(Ride ride) {
+    return CompactRideCard(
+      ride: ride,
+      isSaved: true,
+      onTap: () => _openRide(ride),
+      onLongPress: () => _removeRide(ride),
     );
   }
 }

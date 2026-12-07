@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/reservation.dart';
 import '../models/ride.dart';
 import '../models/ride_filter.dart';
 import '../screens/filter_screen.dart';
 import '../screens/post_ride_screen.dart';
+import '../screens/reservations_screen.dart';
 import '../screens/ride_detail_screen.dart';
 import '../screens/saved_rides_screen.dart';
 
@@ -57,6 +59,21 @@ Future<List<Ride>?> pushSavedRides(BuildContext context, List<Ride> saved) {
     context,
     MaterialPageRoute<List<Ride>>(
       builder: (BuildContext context) => SavedRidesScreen(saved: saved),
+    ),
+  );
+}
+
+/// Screen 6 — student's reserved seats and reservation history; returns the
+/// updated list when the screen closes (with any cancellations) or `null`.
+Future<List<Reservation>?> pushReservations(
+  BuildContext context,
+  List<Reservation> reservations,
+) {
+  return Navigator.push<List<Reservation>>(
+    context,
+    MaterialPageRoute<List<Reservation>>(
+      builder: (BuildContext context) =>
+          ReservationsScreen(reservations: reservations),
     ),
   );
 }

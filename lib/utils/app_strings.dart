@@ -15,19 +15,21 @@ class AppStrings {
   static const String savedRides = 'Saved Rides';
 
   // ------------------------------------------------------------------ home --
-  static const String searchHint = 'Search origin or destination...';
+  static const String headerSubtitle = 'Rides from your campus';
+  static const String searchHint = 'Where are you going?';
   static const String clearSearch = 'Clear search';
   static const String hideRide = 'Hide ride';
   static const String openFilters = 'Open filters';
   static const String openSaved = 'Open saved rides';
+  static const String openReservations = 'Open my reservations';
   static const String chipToday = 'Today';
   static const String chipWomenOnly = 'Women only';
   static const String chipCheap = 'Under 10 TND';
   static const String fabLabel = 'Post a ride';
   static const String clearFilters = 'Clear filters';
-  static const String noRidesTitle = 'No rides match your search';
+  static const String noRidesTitle = 'No rides match your filters';
   static const String noRidesSubtitle =
-      'Try another city, or remove the active filters.';
+      'Clear the filters or post your own ride.';
   static const String noSavedTitle = 'No saved rides yet';
   static const String noSavedSubtitle =
       'Long-press a ride card to bookmark it here.';
@@ -52,6 +54,9 @@ class AppStrings {
   static const String contactDriver = 'Contact the driver';
   static const String driverLabel = 'Driver';
   static const String verified = 'Verified';
+  static const String verifiedDriver = 'Verified driver';
+  static const String lastSeat = 'Last seat';
+  static const String seatsFull = 'Full';
   static const String mapsLabel = 'Google Maps';
   static const String departureLabel = 'Departure';
   static const String priceLabel = 'Price per seat';
@@ -132,6 +137,32 @@ class AppStrings {
   static const String apply = 'Apply filters';
   static const String womenOnlyFilter = 'Women-only rides only';
 
+  // -------------------------------------------------------------- sections --
+  static const String sectionRoute = 'Route';
+  static const String sectionVehicle = 'Vehicle & contact';
+  static const String sectionPreferences = 'Preferences';
+
   // ----------------------------------------------------------------- share --
   static const String shareIntro = 'Hey! I found this ride on Covoit Campus:';
+
+  // ---------------------------------------------------------- reservations --
+  static const String myReservations = 'My Reservations';
+  static const String reservedSeatsTitle = 'Reserved seats';
+  static const String reservationHistoryTitle = 'Reservation history';
+  static const String noReservationsTitle = 'No reservations yet';
+  static const String noReservationsSubtitle =
+      'Open a ride and tap Reserve a seat to see your booked seats and history here.';
+  static const String noActiveReservations =
+      'No active seat reservations right now.';
+  static const String statusActive = 'Active';
+  static const String statusCancelled = 'Cancelled';
+  static const String bookedLabel = 'Booked';
+  static const String viewRide = 'View ride';
+  static const String cancelReservation = 'Cancel seat';
+  static const String cancelDialogTitle = 'Cancel reservation?';
+  static const String cancelDialogMessage =
+      'Your reserved seat will be released back to the ride.';
+  static const String reservationCancelledMsg = 'Reservation cancelled';
+  static const String totalSeatsLabel = 'Active seats';
+  static const String totalCostLabel = 'Total';
 }
